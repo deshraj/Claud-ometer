@@ -8,6 +8,7 @@ import type { DailyModelTokens } from '@/lib/claude-data/types';
 import { getModelDisplayName, getModelColor } from '@/config/pricing';
 import { useCostMode } from '@/lib/cost-mode-context';
 import { format, parseISO } from 'date-fns';
+import { chartTooltip } from '@/components/charts/tooltip-style';
 
 interface CostChartProps {
   data: DailyModelTokens[];
@@ -66,12 +67,7 @@ export function CostChart({ data }: CostChartProps) {
                 tickFormatter={(v) => `$${v}`}
               />
               <Tooltip
-                contentStyle={{
-                  backgroundColor: 'var(--card)',
-                  border: '1px solid var(--border)',
-                  borderRadius: '8px',
-                  fontSize: '12px',
-                }}
+                {...chartTooltip}
                 formatter={(value) => [`$${Number(value).toFixed(2)}`, '']}
               />
               <Legend

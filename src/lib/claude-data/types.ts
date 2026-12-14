@@ -8,6 +8,9 @@ export interface DailyActivity {
   messageCount: number;
   sessionCount: number;
   toolCallCount: number;
+  /** Only present on live-computed stats (not in stats-cache.json) */
+  tokens?: number;
+  costs?: CostEstimates;
 }
 
 export interface DailyModelTokens {
@@ -81,7 +84,13 @@ export interface SessionMessage {
   compactMetadata?: CompactMetadata;
   microcompactMetadata?: MicrocompactMetadata;
   isCompactSummary?: boolean;
+  isMeta?: boolean;
+  /** Set by the reader on repeat lines of an already-seen assistant message.id */
+  isContinuation?: boolean;
+  /** Usage moved off continuation lines — stats-cache.json counts it, so we need it to diff against */
+  duplicateUsage?: TokenUsage;
   message?: {
+    id?: string;
     role: string;
     model?: string;
     content: unknown;
@@ -169,7 +178,10 @@ export interface SessionMessageDisplay {
 
 export interface DashboardStats {
   totalSessions: number;
+  /** Prompts the user sent */
   totalMessages: number;
+  /** Claude API responses (one per turn, including tool-use steps) */
+  totalResponses: number;
   totalTokens: number;
   estimatedCost: number;
   estimatedCosts: CostEstimates;
@@ -177,8 +189,6 @@ export interface DashboardStats {
   dailyModelTokens: DailyModelTokens[];
   modelUsage: Record<string, ModelUsage & { estimatedCost: number; estimatedCosts: CostEstimates }>;
   hourCounts: Record<string, number>;
-  firstSessionDate: string;
-  longestSession: LongestSession;
   projectCount: number;
   recentSessions: SessionInfo[];
 }

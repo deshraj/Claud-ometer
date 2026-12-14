@@ -39,7 +39,7 @@ function SessionsContent() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
   const debouncedQuery = useDebounce(searchQuery, 300);
-  const { data: sessions, isLoading } = useSessions(100, 0, debouncedQuery);
+  const { data: sessions } = useSessions(100000, 0, debouncedQuery);
   const { pickCost } = useCostMode();
 
   // Sync debounced query to URL
@@ -54,7 +54,7 @@ function SessionsContent() {
     router.replace(qs ? `/sessions?${qs}` : '/sessions', { scroll: false });
   }, [debouncedQuery, router]);
 
-  if (isLoading || !sessions) {
+  if (!sessions) {
     return (
       <div className="flex h-[80vh] items-center justify-center">
         <div className="space-y-3 text-center">
@@ -149,7 +149,7 @@ function SessionsContent() {
                 </div>
                 <div className="text-right flex-shrink-0 ml-4">
                   <p className="text-sm font-semibold">{formatCost(pickCost(session.estimatedCosts, session.estimatedCost))}</p>
-                  <p className="text-[10px] text-muted-foreground">{timeAgo(session.timestamp)}</p>
+                  <p className="text-[10px] text-muted-foreground">{timeAgo(new Date(new Date(session.timestamp).getTime() + (session.duration || 0)).toISOString())}</p>
                 </div>
               </Link>
             ))}

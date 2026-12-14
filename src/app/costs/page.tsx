@@ -13,6 +13,7 @@ import { Separator } from '@/components/ui/separator';
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
 } from 'recharts';
+import { chartTooltip } from '@/components/charts/tooltip-style';
 
 export default function CostsPage() {
   const { data: stats, isLoading: statsLoading } = useStats();
@@ -163,12 +164,7 @@ export default function CostsPage() {
                     width={100}
                   />
                   <Tooltip
-                    contentStyle={{
-                      backgroundColor: 'var(--card)',
-                      border: '1px solid var(--border)',
-                      borderRadius: '8px',
-                      fontSize: '12px',
-                    }}
+                    {...chartTooltip}
                     formatter={(value) => [`$${Number(value).toFixed(2)}`, 'Est. Cost']}
                   />
                   <Bar dataKey="cost" fill="var(--primary)" radius={[0, 4, 4, 0]} />

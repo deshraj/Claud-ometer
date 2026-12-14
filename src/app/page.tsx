@@ -55,8 +55,9 @@ export default function DashboardPage() {
           icon={Layers}
         />
         <StatCard
-          title="Total Messages"
+          title="Messages Sent"
           value={stats.totalMessages.toLocaleString()}
+          subtitle={`${(stats.totalResponses || 0).toLocaleString()} Claude responses`}
           icon={MessageSquare}
         />
         <StatCard
@@ -136,7 +137,7 @@ export default function DashboardPage() {
                 </div>
                 <div className="text-right">
                   <p className="text-xs font-medium">{formatCost(pickCost(session.estimatedCosts, session.estimatedCost))}</p>
-                  <p className="text-[10px] text-muted-foreground">{timeAgo(session.timestamp)}</p>
+                  <p className="text-[10px] text-muted-foreground">{timeAgo(new Date(new Date(session.timestamp).getTime() + (session.duration || 0)).toISOString())}</p>
                 </div>
               </Link>
             ))}

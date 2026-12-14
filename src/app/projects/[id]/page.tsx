@@ -150,7 +150,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                 </div>
                 <div className="text-right">
                   <p className="text-xs font-medium">{formatCost(pickCost(session.estimatedCosts, session.estimatedCost))}</p>
-                  <p className="text-[10px] text-muted-foreground">{timeAgo(session.timestamp)}</p>
+                  <p className="text-[10px] text-muted-foreground">{timeAgo(new Date(new Date(session.timestamp).getTime() + (session.duration || 0)).toISOString())}</p>
                 </div>
               </Link>
             ))}

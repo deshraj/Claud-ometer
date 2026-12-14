@@ -5,12 +5,30 @@ export interface ModelPricing {
   cacheReadPerMillion: number;
 }
 
+// Per-million USD (first-party API, 5-minute cache writes). Lookup = longest key the model id starts with.
+const P = (input: number, output: number, cacheRead = input * 0.1, cacheWrite = input * 1.25): ModelPricing =>
+  ({ inputPerMillion: input, outputPerMillion: output, cacheWritePerMillion: cacheWrite, cacheReadPerMillion: cacheRead });
 export const MODEL_PRICING: Record<string, ModelPricing> = {
-  'claude-opus-4-6': { inputPerMillion: 15, outputPerMillion: 75, cacheWritePerMillion: 18.75, cacheReadPerMillion: 1.50 },
-  'claude-opus-4-5-20251101': { inputPerMillion: 15, outputPerMillion: 75, cacheWritePerMillion: 18.75, cacheReadPerMillion: 1.50 },
-  'claude-sonnet-4-6': { inputPerMillion: 3, outputPerMillion: 15, cacheWritePerMillion: 3.75, cacheReadPerMillion: 0.30 },
-  'claude-sonnet-4-5-20250929': { inputPerMillion: 3, outputPerMillion: 15, cacheWritePerMillion: 3.75, cacheReadPerMillion: 0.30 },
-  'claude-haiku-4-5-20251001': { inputPerMillion: 0.80, outputPerMillion: 4, cacheWritePerMillion: 1.00, cacheReadPerMillion: 0.08 },
+  'claude-fable-5-2': P(8, 40, 0.20),
+  'claude-fable-5-1': P(10, 50, 0.25),
+  'claude-fable-5': P(10, 50, 1),
+  'claude-mythos-5-2': P(8, 40, 0.20),
+  'claude-mythos-5-1': P(10, 50, 0.25),
+  'claude-mythos-5': P(10, 50, 1),
+  'claude-opus-5-5': P(4, 20, 0.20),
+  'claude-opus-5': P(5, 25),
+  'claude-opus-4-8': P(5, 25),
+  'claude-opus-4-7': P(5, 25),
+  'claude-opus-4-6': P(5, 25),
+  'claude-opus-4-5': P(5, 25),
+  'claude-opus-4': P(15, 75),
+  'claude-sonnet-5-5': P(2, 10, 0.10),
+  'claude-sonnet-5': P(2, 10),
+  'claude-sonnet-4': P(3, 15),
+  'claude-3-7-sonnet': P(3, 15),
+  'claude-haiku-5-5': P(0.10, 0.50),
+  'claude-haiku-4-5': P(1, 5),
+  'claude-3-5-haiku': P(0.80, 4),
 };
 
 /**
@@ -56,18 +74,27 @@ const COST_MODE_MULTIPLIERS: Record<CostMode, { cacheWrite: number; cacheRead: n
 
 export const DEFAULT_COST_MODE: CostMode = 'subscription';
 
+/** claude-opus-5-5 -> "Opus 5.5", claude-haiku-4-5-20251001 -> "Haiku 4.5" */
 export function getModelDisplayName(modelId: string): string {
-  if (modelId.includes('opus')) return 'Opus';
-  if (modelId.includes('sonnet')) return 'Sonnet';
-  if (modelId.includes('haiku')) return 'Haiku';
-  return modelId;
+  if (modelId === '<synthetic>') return 'Claude Code (internal)';
+  const m = modelId.match(/(opus|sonnet|haiku|fable|mythos)-(\d+)(?:-(\d{1,2})(?!\d))?/);
+  if (!m) return modelId;
+  return `${m[1][0].toUpperCase()}${m[1].slice(1)} ${m[2]}${m[3] ? '.' + m[3] : ''}`;
 }
 
+const FAMILY_SHADES: Record<string, string[]> = {
+  opus: ['#D4764E', '#E8A07A', '#A8532F'],
+  sonnet: ['#6B8AE6', '#9DB3F0', '#4462C4'],
+  haiku: ['#5CB87A', '#8FD4A5', '#3E9159'],
+  fable: ['#B07CD8', '#CFA8EC', '#8A55B5'],
+  mythos: ['#D45C8A', '#E890B2', '#A8406A'],
+};
+
+/** Same hue per family, different shade per version so versions stay distinguishable */
 export function getModelColor(modelId: string): string {
-  if (modelId.includes('opus')) return '#D4764E';
-  if (modelId.includes('sonnet')) return '#6B8AE6';
-  if (modelId.includes('haiku')) return '#5CB87A';
-  return '#888888';
+  const m = modelId.match(/(opus|sonnet|haiku|fable|mythos)-(\d+)(?:-(\d{1,2})(?!\d))?/);
+  if (!m) return '#888888';
+  return FAMILY_SHADES[m[1]][(Number(m[2]) + Number(m[3] || 0)) % 3];
 }
 
 export function calculateCost(
@@ -114,10 +141,19 @@ export function calculateCostAllModes(
   };
 }
 
+const pricingCache = new Map<string, ModelPricing | null>();
 function findClosestPricing(model: string): ModelPricing | null {
-  for (const [key, pricing] of Object.entries(MODEL_PRICING)) {
-    const family = key.includes('opus') ? 'opus' : key.includes('sonnet') ? 'sonnet' : 'haiku';
-    if (model.includes(family)) return pricing;
+  if (pricingCache.has(model)) return pricingCache.get(model)!;
+  let best = '';
+  for (const key of Object.keys(MODEL_PRICING)) {
+    if (model.startsWith(key) && key.length > best.length) best = key;
   }
-  return MODEL_PRICING['claude-sonnet-4-5-20250929'];
+  // Unknown future version: fall back to the newest entry of the same family
+  if (!best) {
+    const family = model.match(/opus|sonnet|haiku|fable|mythos/)?.[0];
+    best = Object.keys(MODEL_PRICING).find(k => family && k.includes(family)) || '';
+  }
+  const result = best ? MODEL_PRICING[best] : null;
+  pricingCache.set(model, result);
+  return result;
 }

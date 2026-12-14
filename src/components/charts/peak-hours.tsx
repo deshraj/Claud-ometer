@@ -2,6 +2,7 @@
 
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { chartTooltip } from '@/components/charts/tooltip-style';
 
 interface PeakHoursProps {
   data: Record<string, number>;
@@ -39,12 +40,7 @@ export function PeakHours({ data }: PeakHoursProps) {
                 tickLine={false}
               />
               <Tooltip
-                contentStyle={{
-                  backgroundColor: 'var(--card)',
-                  border: '1px solid var(--border)',
-                  borderRadius: '8px',
-                  fontSize: '12px',
-                }}
+                {...chartTooltip}
               />
               <Bar
                 dataKey="count"

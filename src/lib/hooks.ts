@@ -18,7 +18,7 @@ export function useSessions(limit = 50, offset = 0, query = '') {
   const url = query
     ? `/api/sessions?q=${encodeURIComponent(query)}&limit=${limit}`
     : `/api/sessions?limit=${limit}&offset=${offset}`;
-  return useSWR<SessionInfo[]>(url, fetcher);
+  return useSWR<SessionInfo[]>(url, fetcher, { keepPreviousData: true });
 }
 
 export function useProjectSessions(projectId: string) {

@@ -10,6 +10,8 @@ import {
   DollarSign,
   Terminal,
   Database,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
@@ -23,6 +25,11 @@ const navItems = [
 ];
 
 const fetcher = (url: string) => fetch(url).then(r => r.json());
+
+function toggleTheme() {
+  const dark = document.documentElement.classList.toggle('dark');
+  localStorage.theme = dark ? 'dark' : 'light';
+}
 
 export function Sidebar() {
   const pathname = usePathname();
@@ -64,7 +71,8 @@ export function Sidebar() {
         })}
       </nav>
 
-      <div className="border-t border-border px-5 py-3">
+      <div className="flex items-center justify-between gap-2 border-t border-border px-5 py-3">
+        <div className="min-w-0">
         {isImported ? (
           <div className="flex items-center gap-1.5">
             <Badge variant="secondary" className="text-[9px] px-1.5 py-0 bg-amber-100 text-amber-700 border-amber-200">
@@ -79,6 +87,16 @@ export function Sidebar() {
             Reading from ~/.claude/
           </p>
         )}
+        </div>
+        <button
+          onClick={toggleTheme}
+          aria-label="Toggle light/dark theme"
+          title="Toggle theme"
+          className="rounded-md p-1.5 text-muted-foreground transition-[color,background-color,transform] duration-100 hover:bg-accent hover:text-foreground active:scale-[.97]"
+        >
+          <Sun className="hidden h-4 w-4 dark:block" />
+          <Moon className="h-4 w-4 dark:hidden" />
+        </button>
       </div>
     </aside>
   );

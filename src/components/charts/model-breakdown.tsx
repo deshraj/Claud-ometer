@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getModelDisplayName, getModelColor } from '@/config/pricing';
 import { useCostMode } from '@/lib/cost-mode-context';
 import type { ModelUsage, CostEstimates } from '@/lib/claude-data/types';
+import { chartTooltip } from '@/components/charts/tooltip-style';
 
 interface ModelBreakdownProps {
   data: Record<string, ModelUsage & { estimatedCost: number; estimatedCosts?: CostEstimates }>;
@@ -59,12 +60,7 @@ export function ModelBreakdown({ data }: ModelBreakdownProps) {
                 </Pie>
                 <Tooltip
                   formatter={(value) => formatTokens(Number(value))}
-                  contentStyle={{
-                    backgroundColor: 'var(--card)',
-                    border: '1px solid var(--border)',
-                    borderRadius: '8px',
-                    fontSize: '12px',
-                  }}
+                  {...chartTooltip}
                 />
               </PieChart>
             </ResponsiveContainer>
